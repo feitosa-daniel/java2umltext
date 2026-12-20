@@ -254,9 +254,20 @@ public class ASTVisitor extends VoidVisitorAdapter<UML> {
     }
 
     private static <T extends Node> Visibility getVisibility(NodeWithModifiers<T> node) {
+        try {
         return node.getModifiers().stream()
             .map(Modifier::toString)
+//            .filter(m -> !m.contains("static"))
             .map(Visibility::fromString)
+            .filter(v -> v != null)
             .findFirst().orElse(Visibility.DEFAULT);
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
+            System.err.println("Error: " + node.toString());
+            for (Modifier m : node.getModifiers()) {
+                System.err.println("Modifier: " + m);
+            }
+            return Visibility.DEFAULT;
+        }
     }
 }
