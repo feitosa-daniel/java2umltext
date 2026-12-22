@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import com.java2umltext.model.ClassWrapper;
 import com.java2umltext.model.Document;
 import com.java2umltext.model.Relationship;
+import com.java2umltext.model.Visibility;
 
 public class MermaidDocument extends Document {
 
@@ -20,15 +21,20 @@ public class MermaidDocument extends Document {
 
     @Override
     protected String exportClass(ClassWrapper cw) {
-        String fullname = ((cw.pkg() == null || cw.pkg().isBlank()) ? "" : (cw.pkg().replace(".", "_") + "_")) + cw.name().replace(".", "_");
+        String fullname = ((cw.pkg() == null || cw.pkg().isBlank()) 
+            ? "" 
+            : (cw.pkg().replace(".", "_") + "_")) + cw.name().replace(".", "_");
 
         String str = "class " + fullname + " { ";
-        
+        boolean pubInterface = false;
         if (cw.type().contains("abstract")) {
             str += "\n<<abstract>>";
         }
         if (cw.type().contains("interface")) {
             str += "\n<<interface>>";
+            if(cw.modifiers().contains("public")) {
+                pubInterface = true;
+            }
         }
         if (cw.type().contains("enum")) {
             str += "\n<<enum>>";
@@ -36,7 +42,7 @@ public class MermaidDocument extends Document {
         if (cw.type().contains("record")) {
             str += "\n<<record>>";
         }
-
+        var publicInterface = pubInterface; // ensure effectively final
         
         str += cw.fields().isEmpty() ? "" : "\n" +
             cw.fields().stream()
@@ -48,7 +54,7 @@ public class MermaidDocument extends Document {
         
         str += cw.methods().isEmpty() ? "" : "\n" +
             cw.methods().stream()
-            .map(m -> m.visibility().symbol() + " " 
+            .map(m -> visibilitySymbol(m.visibility(), publicInterface) + " " 
                 + m.returnType().replaceAll("[<>]", "~") + " "
                 + m.name()
                 + "(" + m.parameters().stream().map(p -> p.replaceAll("[<>]", "~")).collect(Collectors.joining(",")) + ")"
@@ -59,6 +65,11 @@ public class MermaidDocument extends Document {
         str += "\n}\n";
         
         return str;
+    }
+
+    private char visibilitySymbol(Visibility v, boolean pubInterface) {
+        if(pubInterface && v == Visibility.DEFAULT) return '+';
+        return v.symbol();
     }
 
     @Override

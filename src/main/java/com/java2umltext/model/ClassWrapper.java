@@ -8,12 +8,13 @@ public record ClassWrapper (
     String pkg,
     String type,
     String name,
+    String modifiers,
     ArrayList<FieldWrapper> fields,
     ArrayList<MethodWrapper> methods,
     HashMap<String,String> imports
 ) implements UML {
-    public ClassWrapper(Document document,String pkg,String type,String name){
-        this(document,pkg,type,name, new ArrayList<>(), new ArrayList<>(), new HashMap<>());
+    public ClassWrapper(Document document,String pkg,String type,String name,String modifiers){
+        this(document,pkg,type,name,modifiers, new ArrayList<>(), new ArrayList<>(), new HashMap<>());
     }
     public String pkgPrefix() {
         return ClassWrapper.pkgPrefix(pkg);
