@@ -147,7 +147,6 @@ public class ASTVisitor extends VoidVisitorAdapter<UML> {
 
         ClassWrapper cw = (ClassWrapper) el;
         Visibility v = getVisibility(md);
-
         if (config.methodModifiers.contains(v)) {
             MethodWrapper mw = new MethodWrapper(
                 v, md.isStatic(), md.isAbstract(), md.getTypeAsString(), md.getNameAsString());
@@ -183,9 +182,8 @@ public class ASTVisitor extends VoidVisitorAdapter<UML> {
                 );
             }
         }
-
         String type = getDeclarationType(td);
-        ClassWrapper cw = doc.addClass(pkg, type, name);
+        ClassWrapper cw = doc.addClass(pkg, type, name, td.getModifiers().toString());
 
         // add imports
         if (node instanceof CompilationUnit) {
@@ -257,6 +255,7 @@ public class ASTVisitor extends VoidVisitorAdapter<UML> {
         return node.getModifiers().stream()
             .map(Modifier::toString)
             .map(Visibility::fromString)
+            .filter(v -> v != null)
             .findFirst().orElse(Visibility.DEFAULT);
     }
 }

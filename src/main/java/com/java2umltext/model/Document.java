@@ -9,8 +9,8 @@ public abstract class Document implements UML {
     protected List<ClassWrapper> classList = new ArrayList<>();
     protected List<Relationship> relationshipList = new ArrayList<>();
 
-    public ClassWrapper addClass(String pkg, String type, String name) {
-        ClassWrapper c = new ClassWrapper(this, pkg, type, name);
+    public ClassWrapper addClass(String pkg, String type, String name, String modifiers) {
+        ClassWrapper c = new ClassWrapper(this, pkg, type, name, modifiers);
         classList.add(c);
         return c;
     }
